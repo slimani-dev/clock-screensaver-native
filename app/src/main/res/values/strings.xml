@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">Clock ScreenSaver</string>
+    <string name="btn_preview">Preview Now</string>
+    <string name="btn_system_settings">Open Screensaver Settings</string>
+    <string name="btn_dream_shortcut">Set as Default (Fallback)</string>
+    <string name="label_show_date">Show date</string>
+    <string name="label_show_seconds">Show seconds</string>
+    <string name="label_burn_in">Burn-in protection</string>
+    <string name="label_auto_charge">Auto-launch fallback when charging</string>
+    <string name="label_style">Clock style</string>
+    <string name="label_theme">Theme</string>
+    <string name="hint_daydream_missing">Some phones (Samsung, Xiaomi, etc.) hide the system \"Screen saver\" setting.
+        If tapping the button above doesn\'t open it, use the \"Auto-launch fallback\" toggle below instead \u2014
+        it works without any system setting.</string>
+</resources>
