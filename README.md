@@ -1,8 +1,26 @@
 # Clock ScreenSaver
 
+<div align="center">
+  <a href="https://play.google.com/store/apps/details?id=dev.witec.clockscreensaver">
+    <img src="store-assets/feature-graphic-1024x500.png" alt="Clock ScreenSaver — Your time. Your style." width="100%">
+  </a>
+  <br><br>
+  <a href="https://play.google.com/store/apps/details?id=dev.witec.clockscreensaver">
+    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" height="80">
+  </a>
+  <a href="https://github.com/slimani-dev/clock-screensaver-native/releases/latest">
+    <img src="https://img.shields.io/badge/Download-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download the APK from GitHub Releases" height="60">
+  </a>
+</div>
+
 A native Android application providing a highly customizable digital clock screensaver, targeting Android 8.0 (API 26) and up. Designed to act as a nightstand or desk clock while charging, with built-in OLED burnout protection.
 
 This is the native Android port of [clock-screensaver](https://github.com/slimani-dev/clock-screensaver). It is completely free and open source, with no ads, analytics, tracking, accounts, or network data collection.
+
+## Download
+
+- [Google Play](https://play.google.com/store/apps/details?id=dev.witec.clockscreensaver) — recommended for automatic updates.
+- [GitHub Releases](https://github.com/slimani-dev/clock-screensaver-native/releases/latest) — direct APK download.
 
 ## Features
 
