@@ -99,7 +99,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:backgroundTint="@color/white"
-                android:text="Real Screensaver Mode"
+                android:text="START SCREEN SAVER"
                 android:textAllCaps="true"
                 android:textColor="@color/black"
                 android:textStyle="bold" />
@@ -110,7 +110,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:backgroundTint="#33FFFFFF"
-                android:text="System Daydream"
+                android:text="SCREENSAVER SETTINGS"
                 android:textAllCaps="true"
                 android:textColor="@color/white" />
 

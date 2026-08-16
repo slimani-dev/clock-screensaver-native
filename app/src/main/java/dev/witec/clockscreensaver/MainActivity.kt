@@ -11,6 +11,7 @@ import android.widget.ImageButton
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
@@ -78,6 +79,8 @@ class MainActivity : AppCompatActivity() {
         btnBulb.setOnClickListener {
             prefs.keepAwake = !prefs.keepAwake
             updateKeepAwakeUI()
+            val msg = if (prefs.keepAwake) "Keep Awake: ON" else "Keep Awake: OFF"
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
         btnTheme.setOnClickListener {
@@ -88,14 +91,19 @@ class MainActivity : AppCompatActivity() {
             }
             updateThemeIcon()
             clockView.refreshSettings()
+            val msg = "Theme: ${prefs.theme.uppercase()}"
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
         findViewById<ImageButton>(R.id.btnFullscreenToggle).setOnClickListener {
             isImmersive = !isImmersive
             applyImmersiveMode(isImmersive)
+            val msg = if (isImmersive) "Fullscreen: ON" else "Fullscreen: OFF"
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
 
         findViewById<android.widget.Button>(R.id.btnFullscreenNow).setOnClickListener {
+            Toast.makeText(this, "Starting Screensaver...", Toast.LENGTH_SHORT).show()
             startActivity(Intent(this, PreviewActivity::class.java))
         }
 
@@ -103,10 +111,10 @@ class MainActivity : AppCompatActivity() {
             runCatching {
                 startActivity(Intent(Settings.ACTION_DREAM_SETTINGS))
             }.onFailure {
-                android.widget.Toast.makeText(
+                Toast.makeText(
                     this,
                     "This phone doesn't expose the system screensaver setting.",
-                    android.widget.Toast.LENGTH_LONG
+                    Toast.LENGTH_LONG
                 ).show()
             }
         }
