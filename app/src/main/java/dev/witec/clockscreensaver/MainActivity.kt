@@ -12,7 +12,6 @@ import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.ViewCompat
@@ -35,7 +34,10 @@ class MainActivity : AppCompatActivity() {
     private var isImmersive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // Draw behind the (transparent, see themes.xml) system bars. Done by hand
+        // instead of enableEdgeToEdge(): its pre-Android-11 code paths call the
+        // Window.setStatusBarColor/setNavigationBarColor APIs Play flags as deprecated.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         prefs = Prefs.get(this)

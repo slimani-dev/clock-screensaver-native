@@ -2,6 +2,9 @@
 <resources>
     <style name="Theme.ClockScreenSaver" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="colorAccent">@color/teal_200</item>
+        <!-- Edge-to-edge: content draws behind transparent system bars -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
     <style name="Theme.ClockScreenSaver.Fullscreen" parent="Theme.AppCompat.NoActionBar">
