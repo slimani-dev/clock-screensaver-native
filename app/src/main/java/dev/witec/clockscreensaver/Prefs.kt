@@ -105,6 +105,13 @@ class Prefs private constructor(context: Context) {
         get() = sp.getString("theme", "dark") ?: "dark"
         set(v) = sp.edit().putString("theme", v).apply()
 
+    /** Custom clock/date text color (opaque RGB), or null to follow the theme (white/black). */
+    var textColor: Int?
+        get() = if (sp.contains("text_color")) sp.getInt("text_color", 0) else null
+        set(v) = sp.edit().apply {
+            if (v == null) remove("text_color") else putInt("text_color", v)
+        }.apply()
+
     var keepAwake: Boolean
         get() = sp.getBoolean("keep_awake", true)
         set(v) = sp.edit().putBoolean("keep_awake", v).apply()

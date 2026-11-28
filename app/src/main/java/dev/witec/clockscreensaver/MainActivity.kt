@@ -90,6 +90,7 @@ class MainActivity : AppCompatActivity() {
                 else -> "dark"
             }
             updateThemeIcon()
+            if (prefs.textColor == null) applyTextColor(null) // keep RGB sliders on the theme default
             clockView.refreshSettings()
             val msg = "Theme: ${prefs.theme.uppercase()}"
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
@@ -192,6 +193,92 @@ class MainActivity : AppCompatActivity() {
             prefs.burnoutCycleMinutes - 1) {
             prefs.burnoutCycleMinutes = it + 1
             clockView.refreshSettings()
+        }
+
+        setupColorPicker()
+    }
+
+    // ---- Text color: preset swatches + R/G/B sliders ----
+    private val colorPresets: List<Int?> = listOf(
+        null,                        // follow theme
+        Color.WHITE,
+        Color.rgb(0xB0, 0xB0, 0xB0), // light grey
+        Color.rgb(0x70, 0x70, 0x70), // grey
+        Color.rgb(0x40, 0x40, 0x40), // dim grey (night)
+        Color.rgb(0xB0, 0x20, 0x20), // dim red (night)
+        Color.rgb(0xFF, 0xB0, 0x00), // amber
+        Color.rgb(0x40, 0xC0, 0x40), // green
+        Color.rgb(0x40, 0xC0, 0xD0), // cyan
+    )
+    private val swatchViews = mutableListOf<TextView>()
+    private lateinit var seekRed: SeekBar
+    private lateinit var seekGreen: SeekBar
+    private lateinit var seekBlue: SeekBar
+
+    private fun setupColorPicker() {
+        val dp = resources.displayMetrics.density
+        val container = findViewById<android.widget.LinearLayout>(R.id.colorSwatches)
+        colorPresets.forEach { preset ->
+            val swatch = TextView(this).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams((26 * dp).toInt(), (26 * dp).toInt())
+                    .apply { marginEnd = (4 * dp).toInt() }
+                gravity = android.view.Gravity.CENTER
+                textSize = 11f
+                if (preset == null) {
+                    text = "A"
+                    setTextColor(Color.WHITE)
+                }
+                setOnClickListener { applyTextColor(preset) }
+            }
+            swatchViews += swatch
+            container.addView(swatch)
+        }
+
+        seekRed = findViewById(R.id.seekColorRed)
+        seekGreen = findViewById(R.id.seekColorGreen)
+        seekBlue = findViewById(R.id.seekColorBlue)
+        val current = currentTextColor()
+        val onRgb: (Int) -> Unit = {
+            applyTextColor(Color.rgb(seekRed.progress, seekGreen.progress, seekBlue.progress), fromSliders = true)
+        }
+        bindSlider(R.id.seekColorRed, R.id.labelColorRed, R.id.btnMinusColorRed, R.id.btnPlusColorRed, "RED",
+            Color.red(current), onChange = onRgb)
+        bindSlider(R.id.seekColorGreen, R.id.labelColorGreen, R.id.btnMinusColorGreen, R.id.btnPlusColorGreen, "GREEN",
+            Color.green(current), onChange = onRgb)
+        bindSlider(R.id.seekColorBlue, R.id.labelColorBlue, R.id.btnMinusColorBlue, R.id.btnPlusColorBlue, "BLUE",
+            Color.blue(current), onChange = onRgb)
+        updateSwatches()
+    }
+
+    /** The color the clock is drawn in right now (custom, or the theme's default). */
+    private fun currentTextColor(): Int =
+        prefs.textColor ?: if (isCurrentlyDark()) Color.WHITE else Color.BLACK
+
+    private fun applyTextColor(color: Int?, fromSliders: Boolean = false) {
+        prefs.textColor = color
+        if (!fromSliders) {
+            val c = currentTextColor()
+            seekRed.progress = Color.red(c)
+            seekGreen.progress = Color.green(c)
+            seekBlue.progress = Color.blue(c)
+        }
+        updateSwatches()
+        clockView.refreshSettings()
+    }
+
+    private fun updateSwatches() {
+        val dp = resources.displayMetrics.density
+        val selected = prefs.textColor
+        colorPresets.forEachIndexed { i, preset ->
+            val isSelected = preset == selected
+            swatchViews[i].background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(preset ?: Color.TRANSPARENT)
+                setStroke(
+                    ((if (isSelected) 3 else 1) * dp).toInt(),
+                    if (isSelected) getColor(R.color.accent) else Color.parseColor("#66FFFFFF")
+                )
+            }
         }
     }
 

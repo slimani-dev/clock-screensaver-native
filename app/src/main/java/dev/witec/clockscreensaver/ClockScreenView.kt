@@ -118,7 +118,7 @@ class ClockScreenView @JvmOverloads constructor(
                 uiMode == android.content.res.Configuration.UI_MODE_NIGHT_YES
             }
         }
-        val fg = if (isDark) Color.WHITE else Color.BLACK
+        val fg = prefs.textColor ?: if (isDark) Color.WHITE else Color.BLACK
         val bg = if (isDark) Color.BLACK else Color.WHITE
         listOf(hoursPaint, colonPaint, minutesPaint, secondsPaint, datePaint).forEach { it.color = fg }
         setBackgroundColor(bg)
