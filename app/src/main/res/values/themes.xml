@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.ClockScreenSaver" parent="Theme.MaterialComponents.DayNight.NoActionBar" />
+    <style name="Theme.ClockScreenSaver" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorAccent">@color/teal_200</item>
+    </style>
 
-    <style name="Theme.ClockScreenSaver.Fullscreen" parent="Theme.MaterialComponents.NoActionBar">
+    <style name="Theme.ClockScreenSaver.Fullscreen" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/black</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowNoTitle">true</item>

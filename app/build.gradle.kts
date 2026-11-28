@@ -41,7 +41,7 @@ android {
         release {
             signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {
-                enable = false
+                enable = true
             }
         }
     }
@@ -64,7 +64,6 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
-    implementation(libs.com.google.android.material)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)

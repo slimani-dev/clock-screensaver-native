@@ -316,10 +316,6 @@ class MainActivity : AppCompatActivity() {
         controller.isAppearanceLightStatusBars = !isDark
         controller.isAppearanceLightNavigationBars = !isDark
 
-        // For older devices, ensure the status bar background is transparent
-        // and doesn't have a default grey scrim from the system
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
 
         btnTheme.setImageResource(when (prefs.theme) {
             "dark" -> R.drawable.ic_moon // Moon for Dark
