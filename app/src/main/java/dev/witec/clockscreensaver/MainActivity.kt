@@ -130,6 +130,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         bindSwitch(R.id.switchAutoCharge, prefs.autoLaunchOnCharge) { prefs.autoLaunchOnCharge = it }
+        setupBatterySpinner()
         bindSwitch(R.id.switchDummyData, prefs.dummyData) {
             prefs.dummyData = it
             clockView.refreshSettings()
@@ -354,6 +355,20 @@ class MainActivity : AppCompatActivity() {
         spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
                 onPick(fontNames[position])
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+    }
+
+    private fun setupBatterySpinner() {
+        val modes = listOf("off" to "OFF", "on" to "ON", "charging" to "WHILE CHARGING")
+        val spinner = findViewById<Spinner>(R.id.spinnerBattery)
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, modes.map { it.second })
+        spinner.setSelection(modes.indexOfFirst { it.first == prefs.batteryMode }.coerceAtLeast(0), false)
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                prefs.batteryMode = modes[position].first
+                clockView.refreshSettings()
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }

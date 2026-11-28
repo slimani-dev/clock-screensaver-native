@@ -112,6 +112,11 @@ class Prefs private constructor(context: Context) {
             if (v == null) remove("text_color") else putInt("text_color", v)
         }.apply()
 
+    /** Battery indicator at the bottom of the clock: "off" | "on" | "charging" (only while plugged in). */
+    var batteryMode: String
+        get() = sp.getString("battery_mode", "off") ?: "off"
+        set(v) = sp.edit().putString("battery_mode", v).apply()
+
     var keepAwake: Boolean
         get() = sp.getBoolean("keep_awake", true)
         set(v) = sp.edit().putBoolean("keep_awake", v).apply()

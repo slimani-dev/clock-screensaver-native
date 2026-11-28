@@ -4,6 +4,13 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.content.BroadcastReceiver
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import androidx.core.view.WindowInsetsCompat
 import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
@@ -38,6 +45,39 @@ class ClockScreenView @JvmOverloads constructor(
     private val minutesPaint = textPaint()
     private val secondsPaint = textPaint()
     private val datePaint = textPaint()
+    private val batteryPaint = textPaint()
+    private val batteryIconPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val batteryRect = RectF()
+    private val boltPath = Path()
+
+    // Battery state (from the sticky ACTION_BATTERY_CHANGED broadcast)
+    private var batteryPct = -1
+    private var batteryCharging = false
+    private var batteryReceiverRegistered = false
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            updateBattery(intent)
+            invalidate()
+        }
+    }
+
+    private fun updateBattery(intent: Intent?) {
+        intent ?: return
+        val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+        val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
+        if (level >= 0 && scale > 0) batteryPct = (level * 100f / scale).toInt()
+        batteryCharging = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+    }
+
+    private fun setBatteryListening(enabled: Boolean) {
+        if (enabled && !batteryReceiverRegistered && isAttachedToWindow) {
+            updateBattery(context.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED)))
+            batteryReceiverRegistered = true
+        } else if (!enabled && batteryReceiverRegistered) {
+            context.unregisterReceiver(batteryReceiver)
+            batteryReceiverRegistered = false
+        }
+    }
 
     private var hoursStr = "00"
     private var minutesStr = "00"
@@ -106,6 +146,7 @@ class ClockScreenView @JvmOverloads constructor(
         val dateTypeface = ResourcesCompat.getFont(context, Fonts.byName(prefs.dateFontName).resId)
         listOf(hoursPaint, colonPaint, minutesPaint, secondsPaint).forEach { it.typeface = clockTypeface }
         datePaint.typeface = dateTypeface
+        batteryPaint.typeface = dateTypeface
 
         // Mirrors stores/themeSettings.ts: "dark" = black bg / white text,
         // "light" = white bg / black text, "auto" follows the system setting.
@@ -120,8 +161,10 @@ class ClockScreenView @JvmOverloads constructor(
         }
         val fg = prefs.textColor ?: if (isDark) Color.WHITE else Color.BLACK
         val bg = if (isDark) Color.BLACK else Color.WHITE
-        listOf(hoursPaint, colonPaint, minutesPaint, secondsPaint, datePaint).forEach { it.color = fg }
+        listOf(hoursPaint, colonPaint, minutesPaint, secondsPaint, datePaint, batteryPaint).forEach { it.color = fg }
+        batteryIconPaint.color = fg
         setBackgroundColor(bg)
+        setBatteryListening(prefs.batteryMode != "off")
 
         updateTime()
         updateDrift()
@@ -139,6 +182,7 @@ class ClockScreenView @JvmOverloads constructor(
         super.onDetachedFromWindow()
         handler.removeCallbacks(secondTicker)
         handler.removeCallbacks(driftTicker)
+        setBatteryListening(false)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -183,7 +227,19 @@ class ClockScreenView @JvmOverloads constructor(
         val dateLineHeight = if (dateStr.isNotEmpty()) dateAscent + dateDescent else 0f
 
         val blockHeight = clockLineHeight + dateTopMarginPx + dateLineHeight + dateBottomMarginPx
-        val blockTop = (h - blockHeight) / 2f + driftY
+        // Centre the clock; if the battery indicator is showing and the clock
+        // would run into it (e.g. a big clock in landscape), lift the clock.
+        val showBattery = batteryPct >= 0 && when (prefs.batteryMode) {
+            "on" -> true
+            "charging" -> batteryCharging
+            else -> false
+        }
+        var restTop = (h - blockHeight) / 2f
+        if (showBattery) {
+            val limit = batteryTop(w, h) - 8f * density - radiusLimit() - blockHeight
+            restTop = maxOf(minOf(restTop, limit), radiusLimit())
+        }
+        val blockTop = restTop + driftY
         val centerX = w / 2f + driftX
 
         // --- Clock line ---
@@ -203,5 +259,95 @@ class ClockScreenView @JvmOverloads constructor(
             val dateX = centerX - dateWidth / 2f
             canvas.drawText(dateStr, dateX, dateBaselineY, datePaint)
         }
+
+        if (showBattery) drawBattery(canvas, w, h)
     }
+
+    /**
+     * Battery icon + percentage, centred at the bottom edge of the screen
+     * (above the navigation bar / cutout, whatever the orientation). It
+     * follows the burn-in drift like the clock does.
+     */
+    private fun bottomInsets() = rootWindowInsets?.let {
+        WindowInsetsCompat.toWindowInsetsCompat(it, this)
+            .getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+    }
+
+    private fun batteryMargin() = 16f * density + radiusLimit()
+
+    /** Top edge of the battery indicator at rest (without drift). */
+    private fun batteryTop(w: Float, h: Float): Float {
+        batteryPaint.textSize = minOf(w, h) * 0.04f
+        val fm = batteryPaint.fontMetrics
+        return h - (bottomInsets()?.bottom ?: 0) - batteryMargin() - (fm.descent - fm.ascent)
+    }
+
+    private fun drawBattery(canvas: Canvas, w: Float, h: Float) {
+        val insets = bottomInsets()
+        val insetL = insets?.left?.toFloat() ?: 0f
+        val insetR = insets?.right?.toFloat() ?: 0f
+        val insetB = insets?.bottom?.toFloat() ?: 0f
+
+        batteryPaint.textSize = minOf(w, h) * 0.04f
+        val text = "$batteryPct%"
+        val fm = batteryPaint.fontMetrics
+        val textH = fm.descent - fm.ascent
+        val iconH = textH * 0.55f
+        val iconW = iconH * 1.9f
+        val nubW = iconH * 0.15f
+        val gap = iconH * 0.5f
+        val stroke = maxOf(1f, iconH * 0.1f)
+        val textW = batteryPaint.measureText(text)
+        val totalW = iconW + nubW + gap + textW
+
+        // Leave room for the drift so the indicator never slides off-screen
+        val margin = batteryMargin()
+        val bottom = h - insetB - margin + driftY
+        val baseline = bottom - fm.descent
+        val left = insetL + (w - insetL - insetR - totalW) / 2f + driftX
+        val iconTop = baseline + (fm.ascent + fm.descent) / 2f - iconH / 2f
+
+        // Outline
+        batteryIconPaint.style = Paint.Style.STROKE
+        batteryIconPaint.strokeWidth = stroke
+        batteryRect.set(left, iconTop, left + iconW, iconTop + iconH)
+        canvas.drawRoundRect(batteryRect, stroke * 1.5f, stroke * 1.5f, batteryIconPaint)
+        // Nub
+        batteryIconPaint.style = Paint.Style.FILL
+        batteryRect.set(left + iconW, iconTop + iconH * 0.3f, left + iconW + nubW, iconTop + iconH * 0.7f)
+        canvas.drawRect(batteryRect, batteryIconPaint)
+        // Level fill
+        val pad = stroke * 1.8f
+        val fillW = (iconW - pad * 2) * (batteryPct.coerceIn(0, 100) / 100f)
+        batteryRect.set(left + pad, iconTop + pad, left + pad + fillW, iconTop + iconH - pad)
+        canvas.drawRect(batteryRect, batteryIconPaint)
+        // Charging bolt, cut out of the fill in the background color
+        if (batteryCharging) {
+            val cx = left + iconW / 2f
+            val cy = iconTop + iconH / 2f
+            val s = iconH * 0.42f
+            boltPath.reset()
+            boltPath.moveTo(cx + s * 0.25f, cy - s)
+            boltPath.lineTo(cx - s * 0.45f, cy + s * 0.12f)
+            boltPath.lineTo(cx - s * 0.02f, cy + s * 0.12f)
+            boltPath.lineTo(cx - s * 0.25f, cy + s)
+            boltPath.lineTo(cx + s * 0.45f, cy - s * 0.12f)
+            boltPath.lineTo(cx + s * 0.02f, cy - s * 0.12f)
+            boltPath.close()
+            val fg = batteryIconPaint.color
+            canvas.drawPath(boltPath, batteryIconPaint)
+            batteryIconPaint.style = Paint.Style.STROKE
+            batteryIconPaint.strokeWidth = stroke * 0.8f
+            batteryIconPaint.color = backgroundColorOr(Color.BLACK)
+            canvas.drawPath(boltPath, batteryIconPaint)
+            batteryIconPaint.color = fg
+        }
+
+        canvas.drawText(text, left + iconW + nubW + gap, baseline, batteryPaint)
+    }
+
+    private fun radiusLimit() = prefs.burnoutRadiusUnits * 4f * density
+
+    private fun backgroundColorOr(default: Int): Int =
+        (background as? android.graphics.drawable.ColorDrawable)?.color ?: default
 }
