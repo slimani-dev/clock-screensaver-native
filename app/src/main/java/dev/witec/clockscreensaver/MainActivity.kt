@@ -205,8 +205,31 @@ class MainActivity : AppCompatActivity() {
             R.id.btnMinusScreensaverBrightness, R.id.btnPlusScreensaverBrightness, "SCREENSAVER BRIGHTNESS",
             prefs.screensaverBrightness, format = { if (it == 0) "AUTO" else "$it%" }) {
             prefs.screensaverBrightness = it
+            updateAutoBrightnessBadge()
             previewBrightness()
         }
+        findViewById<View>(R.id.btnAutoBrightness).setOnClickListener {
+            prefs.screensaverBrightness = 0
+            findViewById<SeekBar>(R.id.seekScreensaverBrightness).progress = 0 // label updates to AUTO
+            updateAutoBrightnessBadge()
+            restoreBrightness.run()
+        }
+        updateAutoBrightnessBadge()
+    }
+
+    /** Circled "A": highlighted when the screensaver follows the system brightness. */
+    private fun updateAutoBrightnessBadge() {
+        val dp = resources.displayMetrics.density
+        val auto = prefs.screensaverBrightness == 0
+        findViewById<View>(R.id.btnAutoBrightness).background =
+            android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Color.TRANSPARENT)
+                setStroke(
+                    ((if (auto) 3 else 1) * dp).toInt(),
+                    if (auto) getColor(R.color.accent) else Color.parseColor("#66FFFFFF")
+                )
+            }
     }
 
     private val brightnessHandler = android.os.Handler(android.os.Looper.getMainLooper())
