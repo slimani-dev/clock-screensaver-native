@@ -54,6 +54,9 @@ class PreviewActivity : AppCompatActivity() {
         super.onResume()
         clockView.refreshSettings()
         applyImmersive()
+        window.attributes = window.attributes.apply {
+            screenBrightness = Prefs.get(this@PreviewActivity).screensaverWindowBrightness()
+        }
     }
 
     private fun applyImmersive() {

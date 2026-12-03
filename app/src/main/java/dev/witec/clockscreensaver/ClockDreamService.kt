@@ -14,6 +14,7 @@ class ClockDreamService : DreamService() {
         isScreenBright = true   // keep screen at normal brightness; user can dim via system settings
 
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        applyBrightness()
 
         val clockView = ClockScreenView(this)
         clockView.forceRealTime = true
@@ -26,5 +27,16 @@ class ClockDreamService : DreamService() {
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_IMMERSIVE
             )
+    }
+
+    override fun onDreamingStarted() {
+        super.onDreamingStarted()
+        applyBrightness() // re-apply in case the dream framework reset the window attributes
+    }
+
+    /** User-chosen screensaver brightness (Settings > SCREENSAVER BRIGHTNESS). */
+    private fun applyBrightness() {
+        val w = window ?: return
+        w.attributes = w.attributes.apply { screenBrightness = Prefs.get(this@ClockDreamService).screensaverWindowBrightness() }
     }
 }

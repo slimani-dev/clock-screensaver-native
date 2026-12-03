@@ -117,6 +117,16 @@ class Prefs private constructor(context: Context) {
         get() = sp.getString("battery_mode", "off") ?: "off"
         set(v) = sp.edit().putString("battery_mode", v).apply()
 
+    /** Screen brightness while the screensaver runs: 0 = follow the system, 1-100 = percent. */
+    var screensaverBrightness: Int
+        get() = sp.getInt("screensaver_brightness", 0)
+        set(v) = sp.edit().putInt("screensaver_brightness", v).apply()
+
+    /** Window brightness override for the screensaver (BRIGHTNESS_OVERRIDE_NONE when following the system). */
+    fun screensaverWindowBrightness(): Float =
+        if (screensaverBrightness <= 0) android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        else (screensaverBrightness / 100f).coerceIn(0.01f, 1f)
+
     var keepAwake: Boolean
         get() = sp.getBoolean("keep_awake", true)
         set(v) = sp.edit().putBoolean("keep_awake", v).apply()

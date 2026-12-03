@@ -199,6 +199,34 @@ class MainActivity : AppCompatActivity() {
         }
 
         setupColorPicker()
+
+        // Screensaver brightness: 0 = AUTO (system), 1-100 %
+        bindSlider(R.id.seekScreensaverBrightness, R.id.labelScreensaverBrightness,
+            R.id.btnMinusScreensaverBrightness, R.id.btnPlusScreensaverBrightness, "SCREENSAVER BRIGHTNESS",
+            prefs.screensaverBrightness, format = { if (it == 0) "AUTO" else "$it%" }) {
+            prefs.screensaverBrightness = it
+            previewBrightness()
+        }
+    }
+
+    private val brightnessHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val restoreBrightness = Runnable { setWindowBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) }
+
+    /** Briefly show the chosen screensaver brightness on this screen, then go back to normal. */
+    private fun previewBrightness() {
+        setWindowBrightness(prefs.screensaverWindowBrightness())
+        brightnessHandler.removeCallbacks(restoreBrightness)
+        brightnessHandler.postDelayed(restoreBrightness, 2000)
+    }
+
+    private fun setWindowBrightness(value: Float) {
+        window.attributes = window.attributes.apply { screenBrightness = value }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        brightnessHandler.removeCallbacks(restoreBrightness)
+        restoreBrightness.run()
     }
 
     // ---- Text color: preset swatches + R/G/B sliders ----
@@ -391,6 +419,7 @@ class MainActivity : AppCompatActivity() {
         labelPrefix: String,
         initial: Int,
         displayOffset: Int = 0,
+        format: ((Int) -> String)? = null,
         onChange: (Int) -> Unit
     ) {
         val seek = findViewById<SeekBar>(seekId)
@@ -398,7 +427,7 @@ class MainActivity : AppCompatActivity() {
         seek.progress = initial.coerceIn(0, seek.max)
 
         fun updateLabel(progress: Int) {
-            label.text = "$labelPrefix: ${progress - displayOffset}"
+            label.text = "$labelPrefix: ${format?.invoke(progress) ?: (progress - displayOffset)}"
         }
 
         updateLabel(seek.progress)
