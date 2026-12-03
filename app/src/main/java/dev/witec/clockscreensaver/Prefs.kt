@@ -127,6 +127,11 @@ class Prefs private constructor(context: Context) {
         if (screensaverBrightness <= 0) android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         else (screensaverBrightness / 100f).coerceIn(0.01f, 1f)
 
+    /** Clock format: "24" (default) or "12" (with AM/PM). */
+    var timeFormat: String
+        get() = sp.getString("time_format", "24") ?: "24"
+        set(v) = sp.edit().putString("time_format", v).apply()
+
     var keepAwake: Boolean
         get() = sp.getBoolean("keep_awake", true)
         set(v) = sp.edit().putBoolean("keep_awake", v).apply()

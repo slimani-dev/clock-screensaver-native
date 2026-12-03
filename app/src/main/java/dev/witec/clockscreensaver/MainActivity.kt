@@ -133,6 +133,11 @@ class MainActivity : AppCompatActivity() {
 
         bindSwitch(R.id.switchAutoCharge, prefs.autoLaunchOnCharge) { prefs.autoLaunchOnCharge = it }
         setupBatterySpinner()
+        setupChoiceSpinner(R.id.spinnerTimeFormat,
+            listOf("24" to "24 HOUR", "12" to "12 HOUR (AM/PM)"), prefs.timeFormat) {
+            prefs.timeFormat = it
+            clockView.refreshSettings()
+        }
         bindSwitch(R.id.switchDummyData, prefs.dummyData) {
             prefs.dummyData = it
             clockView.refreshSettings()
@@ -448,6 +453,18 @@ class MainActivity : AppCompatActivity() {
         spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
                 onPick(fontNames[position])
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        }
+    }
+
+    private fun setupChoiceSpinner(id: Int, choices: List<Pair<String, String>>, current: String, onPick: (String) -> Unit) {
+        val spinner = findViewById<Spinner>(id)
+        spinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, choices.map { it.second })
+        spinner.setSelection(choices.indexOfFirst { it.first == current }.coerceAtLeast(0), false)
+        spinner.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                onPick(choices[position].first)
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         }

@@ -82,6 +82,9 @@ class ClockScreenView @JvmOverloads constructor(
     private var hoursStr = "00"
     private var minutesStr = "00"
     private var secondsStr = "00"
+    private var amPmStr: String? = null  // "AM"/"PM" in 12-hour mode, null in 24-hour mode
+    private val amPmPaint = textPaint()
+    private val boundsRect = android.graphics.Rect()
     private var dateStr = ""
 
     // Burn-in drift state
@@ -116,10 +119,18 @@ class ClockScreenView @JvmOverloads constructor(
         val now = Calendar.getInstance()
         if (prefs.dummyData && !forceRealTime) {
             hoursStr = "88"
+            amPmStr = if (prefs.timeFormat == "12") "PM" else null
             minutesStr = "88"
             secondsStr = "88"
         } else {
-            hoursStr = "%02d".format(now.get(Calendar.HOUR_OF_DAY))
+            if (prefs.timeFormat == "12") {
+                val h = now.get(Calendar.HOUR).let { if (it == 0) 12 else it }
+                hoursStr = h.toString()
+                amPmStr = if (now.get(Calendar.AM_PM) == Calendar.AM) "AM" else "PM"
+            } else {
+                hoursStr = "%02d".format(now.get(Calendar.HOUR_OF_DAY))
+                amPmStr = null
+            }
             minutesStr = "%02d".format(now.get(Calendar.MINUTE))
             secondsStr = "%02d".format(now.get(Calendar.SECOND))
         }
@@ -252,6 +263,17 @@ class ClockScreenView @JvmOverloads constructor(
         canvas.drawText(minutesStr, x, clockBaselineY, minutesPaint)
         x += minutesWidth + secondsLeftPaddingPx
         canvas.drawText(secondsStr, x, clockBaselineY, secondsPaint)
+
+        // AM/PM: small, top-aligned with the hour digits, above the seconds
+        amPmStr?.let { amPm ->
+            amPmPaint.typeface = secondsPaint.typeface
+            amPmPaint.color = secondsPaint.color
+            amPmPaint.textSize = secondsPaint.textSize * 0.5f
+            hoursPaint.getTextBounds("8", 0, 1, boundsRect)
+            val capTop = clockBaselineY + boundsRect.top
+            amPmPaint.getTextBounds(amPm, 0, amPm.length, boundsRect)
+            canvas.drawText(amPm, x, capTop - boundsRect.top, amPmPaint)
+        }
 
         // --- Date line ---
         if (dateStr.isNotEmpty()) {

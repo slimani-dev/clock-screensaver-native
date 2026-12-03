@@ -189,6 +189,20 @@
                 android:layout_height="wrap_content"
                 android:backgroundTint="@color/white" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="TIME FORMAT"
+                android:textSize="11sp"
+                android:textColor="#AAFFFFFF" />
+
+            <Spinner
+                android:id="@+id/spinnerTimeFormat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/white" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
