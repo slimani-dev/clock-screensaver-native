@@ -22,6 +22,8 @@ This is the native Android port of [clock-screensaver](https://github.com/sliman
 - [Google Play](https://play.google.com/store/apps/details?id=dev.witec.clockscreensaver) — recommended for automatic updates.
 - [GitHub Releases](https://github.com/slimani-dev/clock-screensaver-native/releases/latest) — direct APK download.
 
+Enjoying the app? A [review on Google Play](https://play.google.com/store/apps/details?id=dev.witec.clockscreensaver&reviewId=0) helps others find it. Feedback and ideas are welcome at contact@witec.dev.
+
 ## Features
 
 - **Dual Launch Mechanisms**:

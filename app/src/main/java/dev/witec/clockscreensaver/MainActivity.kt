@@ -199,6 +199,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         setupColorPicker()
+        setupFooter()
 
         // Screensaver brightness: 0 = AUTO (system), 1-100 %
         bindSlider(R.id.seekScreensaverBrightness, R.id.labelScreensaverBrightness,
@@ -215,6 +216,45 @@ class MainActivity : AppCompatActivity() {
             restoreBrightness.run()
         }
         updateAutoBrightnessBadge()
+    }
+
+    // ---- Footer links (bottom of the settings) ----
+    private fun setupFooter() {
+        val version = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
+        findViewById<TextView>(R.id.labelVersion).text = "v$version"
+        findViewById<View>(R.id.linkRate).setOnClickListener { openPlayStore() }
+        findViewById<View>(R.id.linkGithub).setOnClickListener { openUrl(GITHUB_URL) }
+        findViewById<View>(R.id.linkAbout).setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Clock ScreenSaver v$version")
+                .setMessage(
+                    "A free and open-source clock screensaver.\n\n" +
+                        "No ads, no tracking, no accounts: your settings stay on this device.\n\n" +
+                        "Made by Mohamed Slimani.\nFeedback and ideas: $CONTACT_EMAIL"
+                )
+                .setPositiveButton("OK", null)
+                .setNeutralButton("Privacy") { _, _ -> openUrl("$GITHUB_URL/blob/main/PRIVACY.md") }
+                .setNegativeButton("Contact") { _, _ -> openUrl("mailto:$CONTACT_EMAIL?subject=Clock%20ScreenSaver") }
+                .show()
+        }
+    }
+
+    /** Play Store app if installed, otherwise the web page. */
+    private fun openPlayStore() {
+        val market = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=$packageName"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+        runCatching { startActivity(market) }
+            .onFailure { openUrl("https://play.google.com/store/apps/details?id=$packageName") }
+    }
+
+    private fun openUrl(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
+            .onFailure { Toast.makeText(this, url, Toast.LENGTH_LONG).show() }
+    }
+
+    companion object {
+        private const val GITHUB_URL = "https://github.com/slimani-dev/clock-screensaver-native"
+        private const val CONTACT_EMAIL = "contact@witec.dev"
     }
 
     /** Circled "A": highlighted when the screensaver follows the system brightness. */

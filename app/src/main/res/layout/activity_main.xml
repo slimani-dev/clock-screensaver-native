@@ -820,6 +820,71 @@
                     app:tint="@color/white" />
             </LinearLayout>
 
+            <!-- Footer: low-profile links -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="0.5dp"
+                android:layout_marginTop="32dp"
+                android:layout_marginBottom="8dp"
+                android:background="#33FFFFFF" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/linkRate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="6dp"
+                    android:text="★ RATE"
+                    android:textColor="#88FFFFFF"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.05" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="·"
+                    android:textColor="#44FFFFFF"
+                    android:textSize="11sp" />
+                <TextView
+                    android:id="@+id/linkGithub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="6dp"
+                    android:text="GITHUB"
+                    android:textColor="#88FFFFFF"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.05" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="·"
+                    android:textColor="#44FFFFFF"
+                    android:textSize="11sp" />
+                <TextView
+                    android:id="@+id/linkAbout"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?attr/selectableItemBackground"
+                    android:padding="6dp"
+                    android:text="ABOUT"
+                    android:textColor="#88FFFFFF"
+                    android:textSize="11sp"
+                    android:letterSpacing="0.05" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/labelVersion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="#44FFFFFF"
+                android:textSize="10sp" />
+
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="80dp" />
